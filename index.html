@@ -109,118 +109,51 @@ async function addForestModel(url, count, scale, spread){
 }
 addForestModel('https://cdn.3dassets.dev/assets/36136/v1/model.glb?response-content-disposition=attachment%3B%20filename%3D%22jungle-canopy-tree.glb%22',4,.55,8);
 addForestModel('https://cdn.3dassets.dev/assets/36140/v1/model.glb?response-content-disposition=attachment%3B%20filename%3D%22fern-cluster.glb%22',6,.55,5.5);
-// Explorer character: detailed lightweight procedural safari model, built from layered meshes.
+// Doraemon-style cartoon runner: compact blue robotic cat with white face and red nose.
 const player=new THREE.Group();scene.add(player);
-const explorer=new THREE.Group();explorer.scale.setScalar(.36);player.add(explorer);
-const skin=mat(0x9a6242),skinLight=mat(0xb77b58),shirt=mat(0x9b895d),shirtDark=mat(0x716344),pants=mat(0x4b4d39),pantsLight=mat(0x666348),boot=mat(0x30271e),sole=mat(0x171713),pack=mat(0x55432d),packLight=mat(0x80633c),metal=mat(0x292b25,.55),eye=mat(0x17130f),hatMat=mat(0x887449);
+const explorer=new THREE.Group();explorer.scale.setScalar(.68);player.add(explorer);
+const blue=mat(0x168bd2),blueDark=mat(0x0870b2),white=mat(0xffffff),black=mat(0x111827),red=mat(0xe5242a),gold=mat(0xffc928),mouthMat=mat(0x632b2b);
 function mesh(parent,geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function box(parent,m,x,y,z,sx,sy,sz){return mesh(parent,new THREE.BoxGeometry(sx,sy,sz),m,x,y,z)}
-function limb(parent,m,x,y,z,rx,ry,rz){const o=mesh(parent,new THREE.CapsuleGeometry(rx,ry,6,8),m,x,y,z);return o}
-const torso=new THREE.Group();torso.position.y=1.23;explorer.add(torso);
-mesh(torso,new THREE.CapsuleGeometry(.34,.62,7,12),shirt,0,.24,0);
-mesh(torso,new THREE.CylinderGeometry(.105,.12,.18,10),skin,0,.72,0);
-// Collar and shirt seams
-mesh(torso,new THREE.CylinderGeometry(.19,.24,.10,8),shirtDark,0,.58,0);
-box(torso,shirtDark,0,.28,-.333,.035,.48,.018);
+function limb(parent,m,x,y,z,rx,ry,rz){return mesh(parent,new THREE.CapsuleGeometry(rx,ry,6,8),m,x,y,z)}
+// Round body and white belly.
+mesh(explorer,new THREE.SphereGeometry(.48,24,20),blue,0,.83,0);
+mesh(explorer,new THREE.SphereGeometry(.34,20,16),white,0,.80,-.335);
+// Big round head, white muzzle, ears and eyes.
+mesh(explorer,new THREE.SphereGeometry(.57,28,24),blue,0,1.55,0);
+mesh(explorer,new THREE.SphereGeometry(.455,24,20),white,0,1.43,-.34);
 for(const side of [-1,1]){
- box(torso,shirtDark,side*.19,.34,-.337,.17,.16,.035);
- box(torso,shirt,side*.19,.355,-.36,.135,.105,.018);
- box(torso,shirtDark,side*.19,.12,-.342,.17,.025,.025);
+ mesh(explorer,new THREE.SphereGeometry(.14,16,12),blue,side*.49,1.96,0);
+ mesh(explorer,new THREE.SphereGeometry(.105,16,12),white,side*.145,1.72,-.445);
+ mesh(explorer,new THREE.SphereGeometry(.052,12,10),black,side*.145,1.71,-.535);
+ mesh(explorer,new THREE.SphereGeometry(.025,8,8),white,side*.13,1.735,-.56);
 }
-// Neck, head, ears, facial features
-mesh(explorer,new THREE.SphereGeometry(.235,16,14),skinLight,0,2.17,0);
-mesh(explorer,new THREE.SphereGeometry(.19,14,10),skin,0,2.12,-.045);
+// Nose, mouth and whiskers on the front of the face.
+mesh(explorer,new THREE.SphereGeometry(.075,16,12),red,0,1.53,-.505);
+mesh(explorer,new THREE.CylinderGeometry(.012,.012,.20,8),red,0,1.405,-.48);
+mesh(explorer,new THREE.TorusGeometry(.16,.012,6,24,Math.PI),mouthMat,0,1.34,-.475).rotation.z=Math.PI;
+for(const side of [-1,1]) for(let k=0;k<3;k++){
+ const whisker=mesh(explorer,new THREE.CylinderGeometry(.008,.008,.34,6),black,side*.31,1.46+(k-1)*.085,-.465);
+ whisker.rotation.z=side*(Math.PI/2+(k-1)*.16);
+}
+// Red collar and iconic golden bell.
+mesh(explorer,new THREE.TorusGeometry(.31,.055,8,24),red,0,1.03,0).rotation.x=Math.PI/2;
+mesh(explorer,new THREE.SphereGeometry(.105,16,12),gold,0,.98,-.39);
+mesh(explorer,new THREE.SphereGeometry(.025,10,8),mouthMat,0,.93,-.485);
+// Arms and legs are separate pivots for a simple running cycle.
+const armPivots=[],legPivots=[];
 for(const side of [-1,1]){
- mesh(explorer,new THREE.SphereGeometry(.055,10,8),skinLight,side*.23,2.17,0);
- mesh(explorer,new THREE.SphereGeometry(.025,8,6),eye,side*.085,2.205,-.211);
+ const arm=new THREE.Group();arm.position.set(side*.43,1.02,0);explorer.add(arm);armPivots.push(arm);
+ limb(arm,blue,0,-.20,0,.13,.20,0);
+ mesh(arm,new THREE.SphereGeometry(.14,12,10),white,0,-.40,-.015);
+ const leg=new THREE.Group();leg.position.set(side*.20,.48,0);explorer.add(leg);legPivots.push(leg);
+ limb(leg,blue,0,-.12,0,.14,.14,0);
+ mesh(leg,new THREE.SphereGeometry(.17,14,10),white,0,-.30,-.08);
 }
-mesh(explorer,new THREE.ConeGeometry(.045,.10,8),skinLight,0,2.14,-.235);
-// Safari hat with brim and crown
-mesh(explorer,new THREE.CylinderGeometry(.30,.31,.055,20),hatMat,0,2.39,0);
-mesh(explorer,new THREE.CylinderGeometry(.19,.22,.19,16),hatMat,0,2.49,0);
-mesh(explorer,new THREE.TorusGeometry(.195,.018,6,16),shirtDark,0,2.42,0);
-// Backpack, side pockets, straps and rolled bedroll
-box(explorer,pack,0,1.43,.34,.48,.62,.25);
-box(explorer,packLight,0,1.12,.37,.39,.18,.27);
-for(const side of [-1,1]){
- box(explorer,packLight,side*.29,1.42,.29,.12,.30,.17);
- const strap=mesh(explorer,new THREE.BoxGeometry(.075,.72,.055),packLight,side*.235,1.48,-.205);strap.rotation.z=side*-.10;
- box(explorer,metal,side*.235,1.27,-.24,.09,.06,.025);
-}
-mesh(explorer,new THREE.CylinderGeometry(.09,.09,.56,10),shirtDark,0,1.86,.38).rotation.z=Math.PI/2;
-// Belt and buckle
-box(explorer,shirtDark,0,.91,0,.56,.11,.39);
-box(explorer,hatMat,0,.91,-.205,.13,.12,.025);
-// Articulated arms
-const armPivots=[];
-for(const side of [-1,1]){
- const pivot=new THREE.Group();pivot.position.set(side*.39,1.72,0);torso.add(pivot);armPivots.push(pivot);
- limb(pivot,shirt,0,-.20,0,.135,.22,0);
- const elbow=mesh(pivot,new THREE.SphereGeometry(.12,10,8),shirt,0,-.43,0);
- limb(pivot,skinLight,0,-.59,-.005,.095,.20,0);
- mesh(pivot,new THREE.SphereGeometry(.105,10,8),skinLight,0,-.81,-.01);
- // sleeve cuff
- mesh(pivot,new THREE.CylinderGeometry(.13,.13,.07,10),shirtDark,0,-.40,0);
-}
-// Articulated legs, cargo pockets, knees and boots
-const legPivots=[];
-for(const side of [-1,1]){
- const pivot=new THREE.Group();pivot.position.set(side*.19,.92,0);explorer.add(pivot);legPivots.push(pivot);
- limb(pivot,pants,0,-.25,0,.16,.26,0);
- mesh(pivot,new THREE.SphereGeometry(.16,10,8),pantsLight,0,-.49,0);
- limb(pivot,pants,0,-.70,0,.115,.23,0);
- box(pivot,pantsLight,side*.105,-.30,-.12,.12,.19,.055);
- box(pivot,shirtDark,side*.105,-.30,-.155,.09,.035,.018);
- mesh(pivot,new THREE.CylinderGeometry(.13,.14,.07,10),pantsLight,0,-.52,0);
- // Boot ankle, toe and sole
- box(pivot,boot,0,-.99,-.08,.27,.20,.40);
- box(pivot,sole,0,-1.095,-.08,.29,.045,.43);
- for(let k=0;k<3;k++)box(pivot,hatMat,0,-.93,-.255+k*.055,.11,.012,.012);
-}
+// Small round tail visible behind the character.
+mesh(explorer,new THREE.SphereGeometry(.10,12,10),white,0,.72,.47);
 let limbs=armPivots.concat(legPivots);
-// Real textured, rigged adult male explorer base with a baked-in looping run cycle.
-// This CC0 model is hosted by Innerscene; the earlier grab3d URL was unverified and has been removed.
 let explorerMixer=null;
-gltfLoader.load(
- 'https://files.innerscene.com/library/run-sam-3d-person-animated-fa008c06/71777483056ccfecfed9/run-sam-3d-person-animated.glb',
- gltf=>{
-  const realCharacter=gltf.scene;
-  realCharacter.traverse(o=>{
-   if(o.isMesh){
-    o.castShadow=true;o.receiveShadow=true;
-    if(o.material){o.material.roughness=Math.max(.62,o.material.roughness??.78);o.material.metalness=0}
-   }
-  });
-  // Fit model to the existing runner height and place its feet on the track.
-  const bounds=new THREE.Box3().setFromObject(realCharacter);
-  const size=bounds.getSize(new THREE.Vector3());
-  const fit=size.y>0?.98/size.y:1;
-  realCharacter.scale.setScalar(fit);
-  realCharacter.position.y=-bounds.min.y*fit;
-  // Keep the model aligned with the direction of travel.
-  realCharacter.rotation.y=Math.PI;
-  // Add restrained safari equipment as separate meshes; model remains the real skinned body.
-  const gear=new THREE.Group();
-  const khaki=new THREE.MeshStandardMaterial({color:0x75613d,roughness:.95});
-  const leather=new THREE.MeshStandardMaterial({color:0x493a27,roughness:.95});
-  const bag=new THREE.Mesh(new THREE.BoxGeometry(.43,.56,.20),khaki);
-  bag.position.set(0,1.25,.25);gear.add(bag);
-  const flap=new THREE.Mesh(new THREE.BoxGeometry(.34,.14,.025),leather);
-  flap.position.set(0,1.02,.365);gear.add(flap);
-  realCharacter.add(gear);
-  player.add(realCharacter);
-  explorer.visible=false;
-  if(gltf.animations&&gltf.animations.length){
-   explorerMixer=new THREE.AnimationMixer(realCharacter);
-   const runClip=gltf.animations.find(x=>/run/i.test(x.name))||gltf.animations[0];
-   explorerMixer.clipAction(runClip).reset().play();
-  }
-  console.info('CC0 explorer model loaded; animation clips:',gltf.animations.map(x=>x.name));
- },
- undefined,
- err=>console.error('CC0 explorer model could not load. Built-in fallback remains visible.',err)
-);
-
 
 // Wildlife roaming in the jungle on both sides of the track.
 const wildlife=[];
