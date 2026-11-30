@@ -121,43 +121,47 @@ for(const side of [-1,1]){
  for(let k=0;k<3;k++)box(pivot,hatMat,0,-.93,-.255+k*.055,.11,.012,.012);
 }
 let limbs=armPivots.concat(legPivots);
-// Real skinned explorer character with built-in walk/run animation.
+// Real textured, rigged adult male explorer base with a baked-in looping run cycle.
+// This CC0 model is hosted by Innerscene; the earlier grab3d URL was unverified and has been removed.
 let explorerMixer=null;
 gltfLoader.load(
- 'https://grab3d.com/dl/man-rigged/man-rigged.glb',
+ 'https://www.innerscene.com/api/library/run-sam-3d-person-animated-fa008c06/download',
  gltf=>{
   const realCharacter=gltf.scene;
-  realCharacter.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.58,o.material.roughness??.75)}}});
+  realCharacter.traverse(o=>{
+   if(o.isMesh){
+    o.castShadow=true;o.receiveShadow=true;
+    if(o.material){o.material.roughness=Math.max(.62,o.material.roughness??.78);o.material.metalness=0}
+   }
+  });
+  // Fit model to the existing runner height and place its feet on the track.
   const bounds=new THREE.Box3().setFromObject(realCharacter);
-  const height=bounds.max.y-bounds.min.y;
-  const fit=height>0?2.35/height:1.3;
+  const size=bounds.getSize(new THREE.Vector3());
+  const fit=size.y>0?2.30/size.y:1;
   realCharacter.scale.setScalar(fit);
   realCharacter.position.y=-bounds.min.y*fit;
+  // Keep the model aligned with the direction of travel.
   realCharacter.rotation.y=Math.PI;
-  // Safari backpack and field hat accessories.
+  // Add restrained safari equipment as separate meshes; model remains the real skinned body.
   const gear=new THREE.Group();
-  const khaki=new THREE.MeshStandardMaterial({color:0x74613c,roughness:.92});
-  const leather=new THREE.MeshStandardMaterial({color:0x493b27,roughness:.9});
-  const bag=new THREE.Mesh(new THREE.BoxGeometry(.48,.62,.23),khaki);
-  bag.position.set(0,1.28,-.25);gear.add(bag);
-  const flap=new THREE.Mesh(new THREE.BoxGeometry(.39,.17,.25),leather);
-  flap.position.set(0,1.00,-.26);gear.add(flap);
-  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.27,.29,.045,20),khaki);
-  brim.position.set(0,2.23,0);gear.add(brim);
-  const crown=new THREE.Mesh(new THREE.CylinderGeometry(.17,.20,.17,16),khaki);
-  crown.position.set(0,2.33,0);gear.add(crown);
+  const khaki=new THREE.MeshStandardMaterial({color:0x75613d,roughness:.95});
+  const leather=new THREE.MeshStandardMaterial({color:0x493a27,roughness:.95});
+  const bag=new THREE.Mesh(new THREE.BoxGeometry(.43,.56,.20),khaki);
+  bag.position.set(0,1.25,.25);gear.add(bag);
+  const flap=new THREE.Mesh(new THREE.BoxGeometry(.34,.14,.025),leather);
+  flap.position.set(0,1.02,.365);gear.add(flap);
   realCharacter.add(gear);
   player.add(realCharacter);
   explorer.visible=false;
   if(gltf.animations&&gltf.animations.length){
    explorerMixer=new THREE.AnimationMixer(realCharacter);
-   const clip=gltf.animations.find(a=>/run/i.test(a.name))||gltf.animations.find(a=>/walk/i.test(a.name))||gltf.animations[0];
-   explorerMixer.clipAction(clip).reset().play();
+   const runClip=gltf.animations.find(x=>/run/i.test(x.name))||gltf.animations[0];
+   explorerMixer.clipAction(runClip).reset().play();
   }
-  console.info('Animated explorer loaded:',gltf.animations.map(a=>a.name));
+  console.info('CC0 explorer model loaded; animation clips:',gltf.animations.map(x=>x.name));
  },
  undefined,
- err=>console.warn('Explorer GLB failed; built-in fallback remains visible.',err)
+ err=>console.error('CC0 explorer model could not load. Built-in fallback remains visible.',err)
 );
 
 let lane=0,vy=0,jumping=false,sliding=0,running=false,score=0,coins=0,speed=17,spawn=0,items=[];const coinMat=new THREE.MeshStandardMaterial({color:0xffd447,metalness:.65,roughness:.25});
