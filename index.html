@@ -6,26 +6,41 @@
 <meta name="theme-color" content="#10251a">
 <title>SAURAHA JUNGLE RUN</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10251a;color:#fff;font-family:system-ui,-apple-system,Arial}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;inset:env(safe-area-inset-top) 0 auto 0;padding:14px;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 5px #000;font-weight:800;letter-spacing:.06em}#brand{font-size:12px;color:#e7c879}#score{font-size:20px}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#07160b66,#07160bdc);padding:24px;text-align:center}#panel{max-width:390px}h1{font-size:clamp(30px,9vw,52px);line-height:.95;margin:0 0 12px;color:#f2d28a;text-shadow:0 4px 0 #513c20}p{line-height:1.5;color:#e5eadf}button{border:0;border-radius:999px;background:#e8bd62;color:#172316;font-weight:900;font-size:17px;padding:14px 34px;margin-top:12px}#ytMusicWrap{position:fixed;right:8px;bottom:34px;width:200px;height:200px;z-index:5;border:2px solid #e8bd62;border-radius:12px;overflow:hidden;background:#101010}#ytPlayer{width:200px;height:200px}#hint{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff9;font-size:12px;text-shadow:0 2px 4px #000;pointer-events:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10251a;color:#fff;font-family:system-ui,-apple-system,Arial}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;inset:env(safe-area-inset-top) 0 auto 0;padding:14px;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 5px #000;font-weight:800;letter-spacing:.06em}#brand{font-size:12px;color:#e7c879}#score{font-size:20px}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#07160b66,#07160bdc);padding:24px;text-align:center}#panel{max-width:390px}h1{font-size:clamp(30px,9vw,52px);line-height:.95;margin:0 0 12px;color:#f2d28a;text-shadow:0 4px 0 #513c20}p{line-height:1.5;color:#e5eadf}button{border:0;border-radius:999px;background:#e8bd62;color:#172316;font-weight:900;font-size:17px;padding:14px 34px;margin-top:12px}#ytMusicWrap{position:fixed;left:14px;bottom:calc(42px + env(safe-area-inset-bottom));width:42px;height:42px;z-index:20;border:2px solid #e8bd62;border-radius:50%;overflow:hidden;background:#172316;box-shadow:0 2px 8px #0008}#musicToggle{width:100%;height:100%;margin:0;padding:0;border:0;border-radius:50%;background:#172316;color:#f2d28a;font-size:20px;display:grid;place-items:center;line-height:1;touch-action:manipulation}#ytPlayer{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}#hint{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff9;font-size:12px;text-shadow:0 2px 4px #000;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="hud"><div><div id="brand">SAURAHA • CHITWAN, NEPAL</div><div>COINS <span id="coins">0</span></div></div><div style="text-align:right"><div id="speed">40 km/h</div><div id="score">0 m</div></div></div>
 <div id="overlay"><div id="panel"><div style="font-size:42px">🌿 🦏 🌿</div><h1>SAURAHA<br>JUNGLE RUN</h1><p>Run through the wild heart of Chitwan. Dodge fallen logs and crates, leap over obstacles and collect golden coins.</p><p><b>Swipe</b> left/right to change lanes · <b>Swipe up</b> to jump · <b>Swipe down</b> to slide</p><button id="start">START RUN</button></div></div>
-<div id="ytMusicWrap" aria-label="Background music"><div id="ytPlayer"></div></div>
+<div id="ytMusicWrap" aria-label="Background music"><button id="musicToggle" type="button" aria-label="Pause music" title="Pause music">Ⅱ</button><div id="ytPlayer"></div></div>
 <div id="hint">SWIPE TO MOVE • AVOID OBSTACLES • COLLECT COINS</div>
 <script type="module">
 import * as THREE from 'https://esm.sh/three@0.160.0';
 import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
 
- // Official YouTube player; user starts playback via START RUN. Volume is 50%, track loops.
- let ytPlayer=null,ytReady=false;
+ // Background music plays in the background; compact bottom-left button toggles play/pause.
+ let ytPlayer=null,ytReady=false,musicPlaying=false;
+ const musicToggle=document.getElementById('musicToggle');
+ function paintMusicButton(playing){
+  musicPlaying=playing;
+  musicToggle.textContent=playing?'Ⅱ':'▶';
+  musicToggle.setAttribute('aria-label',playing?'Pause music':'Play music');
+  musicToggle.title=playing?'Pause music':'Play music';
+ }
  window.onYouTubeIframeAPIReady=()=>{
-  ytPlayer=new YT.Player('ytPlayer',{height:'200',width:'200',videoId:'psuRGfAaju4',playerVars:{autoplay:0,controls:1,loop:1,playlist:'psuRGfAaju4',playsinline:1,rel:0},events:{onReady:e=>{ytReady=true;e.target.setVolume(50)}}});
+  ytPlayer=new YT.Player('ytPlayer',{height:'1',width:'1',videoId:'psuRGfAaju4',playerVars:{autoplay:0,controls:0,loop:1,playlist:'psuRGfAaju4',playsinline:1,rel:0},events:{
+   onReady:e=>{ytReady=true;e.target.setVolume(50)},
+   onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING)paintMusicButton(true);if(e.data===YT.PlayerState.PAUSED||e.data===YT.PlayerState.ENDED)paintMusicButton(false)}
+  }});
  };
  const ytApi=document.createElement('script');ytApi.src='https://www.youtube.com/iframe_api';document.head.appendChild(ytApi);
  function startBackgroundTrack(){if(ytReady&&ytPlayer){ytPlayer.setVolume(50);ytPlayer.playVideo();}}
+ musicToggle.addEventListener('click',()=>{
+  if(!ytReady||!ytPlayer)return;
+  if(musicPlaying){ytPlayer.pauseVideo();paintMusicButton(false)}
+  else{ytPlayer.setVolume(50);ytPlayer.playVideo();paintMusicButton(true)}
+ });
 
  // Lightweight synthesized game audio. Audio starts after the player's first tap (iOS requirement).
  let audioCtx=null,audioMaster=null,ambientGain=null,stepClock=0,birdClock=0,soundOn=true;
