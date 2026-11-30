@@ -6,27 +6,11 @@
 <meta name="theme-color" content="#10251a">
 <title>SAURAHA JUNGLE RUN</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10251a;color:#fff;font-family:system-ui,-apple-system,Arial}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;inset:env(safe-area-inset-top) 0 auto 0;padding:14px;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 5px #000;font-weight:800;letter-spacing:.06em}#hudLeft{display:flex;flex-direction:column;align-items:flex-start;gap:3px}#razeLogo{width:94px;min-height:37px;padding:2px 7px 4px;border:1.5px solid #e8bd62;border-radius:8px;background:linear-gradient(135deg,#172316,#354c32);box-shadow:0 2px 8px #0009;display:grid;grid-template-columns:22px 1fr;grid-template-rows:18px 12px;align-items:center;line-height:1;text-shadow:0 1px 2px #000}#razeLogo .crown{grid-row:1/3;color:#f3c64e;font-size:21px;text-align:center}#razeLogo .razeWord{font-size:15px;font-weight:1000;letter-spacing:.09em;color:#fff}#razeLogo .productionWord{font-size:8px;font-weight:900;letter-spacing:.13em;color:#f3c64e}#brand{font-size:11px;color:#e7c879}#score{font-size:20px}#regionMap{position:fixed;left:10px;top:42%;z-index:8;width:92px;padding:7px 6px 8px;border:1.5px solid #e8bd62;border-radius:11px;background:#13251dcc;box-shadow:0 3px 10px #0008;pointer-events:none;text-align:center}#regionMap .mapTitle{font-size:8px;font-weight:900;letter-spacing:.12em;color:#f2d28a;margin-bottom:2px}#regionMap svg{display:block;width:66px;height:82px;margin:0 auto 3px;filter:drop-shadow(0 1px 2px #0008)}.regionLabels{display:flex;flex-direction:column;gap:3px;text-align:left;font-size:7px;font-weight:900;letter-spacing:.04em}.regionLabels span{display:flex;align-items:center;gap:4px}.dot{display:inline-block;width:6px;height:6px;border-radius:50%}.dot.mountain{background:#d9edf5}.dot.hill{background:#5e9d68}.dot.terai{background:#d9b56d}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#07160b66,#07160bdc);padding:24px;text-align:center}#panel{max-width:390px}h1{font-size:clamp(30px,9vw,52px);line-height:.95;margin:0 0 12px;color:#f2d28a;text-shadow:0 4px 0 #513c20}p{line-height:1.5;color:#e5eadf}button{border:0;border-radius:999px;background:#e8bd62;color:#172316;font-weight:900;font-size:17px;padding:14px 34px;margin-top:12px}#ytMusicWrap{position:fixed;left:14px;bottom:calc(42px + env(safe-area-inset-bottom));width:42px;height:42px;z-index:20;border:2px solid #e8bd62;border-radius:50%;overflow:hidden;background:#172316;box-shadow:0 2px 8px #0008}#musicToggle{width:100%;height:100%;margin:0;padding:0;border:0;border-radius:50%;background:#172316;color:#f2d28a;font-size:20px;display:grid;place-items:center;line-height:1;touch-action:manipulation}#ytPlayer{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}#hint{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff9;font-size:12px;text-shadow:0 2px 4px #000;pointer-events:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10251a;color:#fff;font-family:system-ui,-apple-system,Arial}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;inset:env(safe-area-inset-top) 0 auto 0;padding:14px;display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 5px #000;font-weight:800;letter-spacing:.06em}#hudLeft{display:flex;flex-direction:column;align-items:flex-start;gap:3px}#razeLogo{width:94px;min-height:37px;padding:2px 7px 4px;border:1.5px solid #e8bd62;border-radius:8px;background:linear-gradient(135deg,#172316,#354c32);box-shadow:0 2px 8px #0009;display:grid;grid-template-columns:22px 1fr;grid-template-rows:18px 12px;align-items:center;line-height:1;text-shadow:0 1px 2px #000}#razeLogo .crown{grid-row:1/3;color:#f3c64e;font-size:21px;text-align:center}#razeLogo .razeWord{font-size:15px;font-weight:1000;letter-spacing:.09em;color:#fff}#razeLogo .productionWord{font-size:8px;font-weight:900;letter-spacing:.13em;color:#f3c64e}#brand{font-size:11px;color:#e7c879}#score{font-size:20px}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#07160b66,#07160bdc);padding:24px;text-align:center}#panel{max-width:390px}h1{font-size:clamp(30px,9vw,52px);line-height:.95;margin:0 0 12px;color:#f2d28a;text-shadow:0 4px 0 #513c20}p{line-height:1.5;color:#e5eadf}button{border:0;border-radius:999px;background:#e8bd62;color:#172316;font-weight:900;font-size:17px;padding:14px 34px;margin-top:12px}#ytMusicWrap{position:fixed;left:14px;bottom:calc(42px + env(safe-area-inset-bottom));width:42px;height:42px;z-index:20;border:2px solid #e8bd62;border-radius:50%;overflow:hidden;background:#172316;box-shadow:0 2px 8px #0008}#musicToggle{width:100%;height:100%;margin:0;padding:0;border:0;border-radius:50%;background:#172316;color:#f2d28a;font-size:20px;display:grid;place-items:center;line-height:1;touch-action:manipulation}#ytPlayer{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}#hint{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff9;font-size:12px;text-shadow:0 2px 4px #000;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="hud"><div id="hudLeft"><div id="razeLogo"><span class="crown">♛</span><span class="razeWord">RAZE</span><span class="productionWord">PRODUCTION</span></div><div id="brand">SAURAHA • CHITWAN, NEPAL</div><div>COINS <span id="coins">0</span></div></div><div style="text-align:right"><div id="speed">40 km/h</div><div id="score">0 m</div></div></div>
-<div id="regionMap" aria-label="Terai, Hill and Mountain route map">
- <div class="mapTitle">NEPAL ROUTE</div>
- <svg viewBox="0 0 112 154" role="img" aria-label="Illustrated map showing Terai, Hill and Mountain regions">
-  <defs><clipPath id="nepalShape"><path d="M8 37 L21 29 L31 20 L44 25 L56 13 L67 21 L82 17 L94 28 L105 31 L99 45 L91 54 L96 68 L83 77 L79 91 L67 101 L61 116 L47 121 L36 111 L25 105 L19 91 L10 84 L15 69 L5 57 Z"/></clipPath></defs>
-  <g clip-path="url(#nepalShape)">
-   <rect x="0" y="0" width="112" height="48" fill="#d9edf5"/>
-   <rect x="0" y="48" width="112" height="47" fill="#5e9d68"/>
-   <rect x="0" y="95" width="112" height="60" fill="#d9b56d"/>
-   <path d="M0 48H112 M0 95H112" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>
-   <path d="M18 33L33 10L44 32L56 5L72 34L86 15L101 40" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>
-   <path d="M15 74L32 57L45 76L59 55L75 78L91 58" fill="none" stroke="#d9f0cf" stroke-width="3" opacity=".9"/>
-  </g>
-  <path d="M8 37 L21 29 L31 20 L44 25 L56 13 L67 21 L82 17 L94 28 L105 31 L99 45 L91 54 L96 68 L83 77 L79 91 L67 101 L61 116 L47 121 L36 111 L25 105 L19 91 L10 84 L15 69 L5 57 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
- </svg>
- <div class="regionLabels"><span><i class="dot mountain"></i>MOUNTAIN</span><span><i class="dot hill"></i>HILL</span><span><i class="dot terai"></i>TERAI</span></div>
-</div>
 <div id="overlay"><div id="panel"><div style="font-size:42px">🌿 🦏 🌿</div><h1>SAURAHA<br>JUNGLE RUN</h1><p>Run through the wild heart of Chitwan. Dodge fallen logs and crates, leap over obstacles and collect golden coins.</p><p><b>Swipe</b> left/right to change lanes · <b>Swipe up</b> to jump · <b>Swipe down</b> to slide</p><button id="start">START RUN</button></div></div>
 <div id="ytMusicWrap" aria-label="Background music"><button id="musicToggle" type="button" aria-label="Pause music" title="Pause music">Ⅱ</button><div id="ytPlayer"></div></div>
 <div id="hint">SWIPE TO MOVE • AVOID OBSTACLES • COLLECT COINS</div>
@@ -115,7 +99,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
   }
  }
 
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4bc);scene.fog=new THREE.Fog(0x9bc4bc,24,105);
+const scene=new THREE.Scene();const scenicTexture=new THREE.TextureLoader().load('./assets/chitwan-scenic-backdrop.svg');scenicTexture.colorSpace=THREE.SRGBColorSpace;scene.background=scenicTexture;scene.fog=new THREE.Fog(0x7caeaa,48,135);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);camera.position.set(0,5.3,10.5);camera.lookAt(0,1,-8);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',stencil:false,depth:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9f3e8,0x35452a,2));const sun=new THREE.DirectionalLight(0xffe2ae,2.3);sun.position.set(-8,15,8);sun.castShadow=false;scene.add(sun);
@@ -123,17 +107,7 @@ const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(30,180),mat(0x405b32));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.08,-55);ground.receiveShadow=false;scene.add(ground);
 const path=new THREE.Mesh(new THREE.PlaneGeometry(8,180),mat(0x9a8054));path.rotation.x=-Math.PI/2;path.position.set(0,-.045,-55);scene.add(path);
 for(let x of [-1.34,1.34]){const line=new THREE.Mesh(new THREE.BoxGeometry(.045,.025,180),mat(0xe2d1a0));line.position.set(x,.01,-55);scene.add(line)}
-// Three distance-based landscapes: Terai plain, green mid-hills, then Himalayan-style peaks.
-const landscapeGroups={terai:new THREE.Group(),hills:new THREE.Group(),mountains:new THREE.Group()};
-scene.add(landscapeGroups.terai,landscapeGroups.hills,landscapeGroups.mountains);
-for(let i=0;i<9;i++){
- const side=i%2?1:-1,x=side*(18+i%3*7),z=-48-i*9;
- const plainRidge=new THREE.Mesh(new THREE.ConeGeometry(10+i%3*3,8+i%4*2,8),mat(i%2?0x587d68:0x71927a));plainRidge.position.set(x,2,z);landscapeGroups.terai.add(plainRidge);
- const hill=new THREE.Mesh(new THREE.ConeGeometry(12+i%3*4,17+i%4*3,9),mat(i%2?0x39734d:0x56845c));hill.position.set(x,5,z);landscapeGroups.hills.add(hill);
- const peak=new THREE.Mesh(new THREE.ConeGeometry(13+i%3*4,27+i%4*5,9),mat(i%2?0x526b75:0x71858b));peak.position.set(x,11,z);landscapeGroups.mountains.add(peak);
- const snow=new THREE.Mesh(new THREE.ConeGeometry(5+i%3,9+i%2*2,9),mat(0xe8f0ec));snow.position.set(x,22+i%4*2,z);landscapeGroups.mountains.add(snow);
-}
-landscapeGroups.hills.visible=false;landscapeGroups.mountains.visible=false;
+// Scenic Chitwan jungle and Himalayan panorama is loaded as the distant background.
 // Detailed CC0 rainforest assets loaded as GLB models. Procedural fallback keeps the scene playable if a model host is unavailable.
 const trees=[];
 const gltfLoader=new GLTFLoader();
@@ -278,12 +252,7 @@ spawn-=dt;if(spawn<=0){obstacle();spawn=Math.max(.42,1.25-(speed-40/3.6)*.055)+M
  wildlifeTimer-=dt;if(wildlifeTimer<=0){spawnWildlife();wildlifeTimer=10;}
 for(let i=items.length-1;i>=0;i--){const o=items[i];o.position.z+=speed*dt;if(o.userData.coin)o.rotation.y+=dt*3;if(o.position.z>-.8&&o.position.z<1.1&&Math.abs(o.position.x-player.position.x)<1.15){if(o.userData.coin){coinSound();coins++;document.getElementById('coins').textContent=coins;scene.remove(o);items.splice(i,1);continue}else if(player.position.y<.85&&sliding<=0){boxSound();end();return}}if(o.position.z>13){scene.remove(o);items.splice(i,1)}}
 for(const t of trees){t.position.z+=speed*dt;if(t.position.z>15)t.position.z=-100}
- // Keep the same jungle, while the distant landscape changes at 500 m and 1500 m.
- const inHills=score>=500&&score<1500,inMountains=score>=1500;
- landscapeGroups.terai.visible=!inHills&&!inMountains;landscapeGroups.hills.visible=inHills;landscapeGroups.mountains.visible=inMountains;
- if(inMountains){scene.background.setHex(0x91b8cf);scene.fog.color.setHex(0x91b8cf)}
- else if(inHills){scene.background.setHex(0x9bc4bc);scene.fog.color.setHex(0x9bc4bc)}
- else{scene.background.setHex(0x9bc4bc);scene.fog.color.setHex(0x9bc4bc)}
+ // The scenic panorama remains behind the live 3D track and gameplay objects.
  for(let i=wildlife.length-1;i>=0;i--){const a=wildlife[i];a.position.z+=(speed*.72)*dt;a.position.x+=a.userData.crossDirection*a.userData.crossSpeed*dt;a.userData.phase+=dt*5;for(let j=0;j<a.userData.legs.length;j++)a.userData.legs[j].rotation.x=Math.sin(a.userData.phase+(j%2)*Math.PI)*.42;a.rotation.z=Math.sin(a.userData.phase*.5)*.025;if(a.position.z>14){scene.remove(a);wildlife.splice(i,1)}}
 renderer.render(scene,camera);requestAnimationFrame(loop)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
