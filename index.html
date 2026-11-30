@@ -30,16 +30,16 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
  }
  window.onYouTubeIframeAPIReady=()=>{
   ytPlayer=new YT.Player('ytPlayer',{height:'1',width:'1',videoId:'psuRGfAaju4',playerVars:{autoplay:0,controls:0,loop:1,playlist:'psuRGfAaju4',playsinline:1,rel:0},events:{
-   onReady:e=>{ytReady=true;e.target.setVolume(50)},
+   onReady:e=>{ytReady=true;e.target.setVolume(40)},
    onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING)paintMusicButton(true);if(e.data===YT.PlayerState.PAUSED||e.data===YT.PlayerState.ENDED)paintMusicButton(false)}
   }});
  };
  const ytApi=document.createElement('script');ytApi.src='https://www.youtube.com/iframe_api';document.head.appendChild(ytApi);
- function startBackgroundTrack(){if(ytReady&&ytPlayer){ytPlayer.setVolume(50);ytPlayer.playVideo();}}
+ function startBackgroundTrack(){if(ytReady&&ytPlayer){ytPlayer.setVolume(40);ytPlayer.playVideo();}}
  musicToggle.addEventListener('click',()=>{
   if(!ytReady||!ytPlayer)return;
   if(musicPlaying){ytPlayer.pauseVideo();paintMusicButton(false)}
-  else{ytPlayer.setVolume(50);ytPlayer.playVideo();paintMusicButton(true)}
+  else{ytPlayer.setVolume(40);ytPlayer.playVideo();paintMusicButton(true)}
  });
 
  // Lightweight synthesized game audio. Audio starts after the player's first tap (iOS requirement).
@@ -48,7 +48,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
   if(!soundOn)return;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   if(!audioCtx){
-   audioCtx=new AC();audioMaster=audioCtx.createGain();audioMaster.gain.value=.30;audioMaster.connect(audioCtx.destination);
+   audioCtx=new AC();audioMaster=audioCtx.createGain();audioMaster.gain.value=1.0;audioMaster.connect(audioCtx.destination);
    // Soft filtered wind/forest-air bed.
    const n=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),d=n.getChannelData(0);
    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.35;
