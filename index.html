@@ -64,6 +64,13 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
   stepClock-=dt;birdClock-=dt;
   if(stepClock<=0){footstepSound();stepClock=jumping?.34:.27}
   if(birdClock<=0){birdSound();birdClock=5+Math.random()*7}
+  for(const animal of wildlife){
+   animal.userData.soundClock=(animal.userData.soundClock??Math.random()*.4)-dt;
+   if(animal.userData.soundClock<=0){
+    noiseHit(.055,animal.userData.kind==='rhino'?.065:.035,animal.userData.kind==='rhino'?190:300);
+    animal.userData.soundClock=.42+Math.random()*.12;
+   }
+  }
  }
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc4bc);scene.fog=new THREE.Fog(0x9bc4bc,24,105);
