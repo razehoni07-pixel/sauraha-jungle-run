@@ -54,7 +54,7 @@ addForestModel('https://cdn.3dassets.dev/assets/36136/v1/model.glb?response-cont
 addForestModel('https://cdn.3dassets.dev/assets/36140/v1/model.glb?response-content-disposition=attachment%3B%20filename%3D%22fern-cluster.glb%22',6,.55,5.5);
 // Explorer character: detailed lightweight procedural safari model, built from layered meshes.
 const player=new THREE.Group();scene.add(player);
-const explorer=new THREE.Group();player.add(explorer);
+const explorer=new THREE.Group();explorer.scale.setScalar(.73);player.add(explorer);
 const skin=mat(0x9a6242),skinLight=mat(0xb77b58),shirt=mat(0x9b895d),shirtDark=mat(0x716344),pants=mat(0x4b4d39),pantsLight=mat(0x666348),boot=mat(0x30271e),sole=mat(0x171713),pack=mat(0x55432d),packLight=mat(0x80633c),metal=mat(0x292b25,.55),eye=mat(0x17130f),hatMat=mat(0x887449);
 function mesh(parent,geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function box(parent,m,x,y,z,sx,sy,sz){return mesh(parent,new THREE.BoxGeometry(sx,sy,sz),m,x,y,z)}
@@ -137,7 +137,7 @@ gltfLoader.load(
   // Fit model to the existing runner height and place its feet on the track.
   const bounds=new THREE.Box3().setFromObject(realCharacter);
   const size=bounds.getSize(new THREE.Vector3());
-  const fit=size.y>0?2.30/size.y:1;
+  const fit=size.y>0?1.68/size.y:1;
   realCharacter.scale.setScalar(fit);
   realCharacter.position.y=-bounds.min.y*fit;
   // Keep the model aligned with the direction of travel.
