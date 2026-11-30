@@ -90,8 +90,17 @@ const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(30,180),mat(0x405b32));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.08,-55);ground.receiveShadow=false;scene.add(ground);
 const path=new THREE.Mesh(new THREE.PlaneGeometry(8,180),mat(0x9a8054));path.rotation.x=-Math.PI/2;path.position.set(0,-.045,-55);scene.add(path);
 for(let x of [-1.34,1.34]){const line=new THREE.Mesh(new THREE.BoxGeometry(.045,.025,180),mat(0xe2d1a0));line.position.set(x,.01,-55);scene.add(line)}
-// Layered distant hills
-for(let i=0;i<9;i++){const hill=new THREE.Mesh(new THREE.ConeGeometry(10+i%3*3,12+i%4*2,7),mat(i%2?0x587d68:0x71927a));hill.position.set((i%2?1:-1)*(18+i%3*7),3,-48-i*9);scene.add(hill)}
+// Three distance-based landscapes: Terai plain, green mid-hills, then Himalayan-style peaks.
+const landscapeGroups={terai:new THREE.Group(),hills:new THREE.Group(),mountains:new THREE.Group()};
+scene.add(landscapeGroups.terai,landscapeGroups.hills,landscapeGroups.mountains);
+for(let i=0;i<9;i++){
+ const side=i%2?1:-1,x=side*(18+i%3*7),z=-48-i*9;
+ const plainRidge=new THREE.Mesh(new THREE.ConeGeometry(10+i%3*3,8+i%4*2,8),mat(i%2?0x587d68:0x71927a));plainRidge.position.set(x,2,z);landscapeGroups.terai.add(plainRidge);
+ const hill=new THREE.Mesh(new THREE.ConeGeometry(12+i%3*4,17+i%4*3,9),mat(i%2?0x39734d:0x56845c));hill.position.set(x,5,z);landscapeGroups.hills.add(hill);
+ const peak=new THREE.Mesh(new THREE.ConeGeometry(13+i%3*4,27+i%4*5,9),mat(i%2?0x526b75:0x71858b));peak.position.set(x,11,z);landscapeGroups.mountains.add(peak);
+ const snow=new THREE.Mesh(new THREE.ConeGeometry(5+i%3,9+i%2*2,9),mat(0xe8f0ec));snow.position.set(x,22+i%4*2,z);landscapeGroups.mountains.add(snow);
+}
+landscapeGroups.hills.visible=false;landscapeGroups.mountains.visible=false;
 // Detailed CC0 rainforest assets loaded as GLB models. Procedural fallback keeps the scene playable if a model host is unavailable.
 const trees=[];
 const gltfLoader=new GLTFLoader();
@@ -166,7 +175,7 @@ let explorerMixer=null;
 
 // Wildlife roaming in the jungle on both sides of the track.
 const wildlife=[];
-let wildlifeTimer=5;
+let wildlifeTimer=10;
 function makeWildAnimal(kind){
  const g=new THREE.Group();
  const fur=mat(kind==='tiger'?0xd88932:kind==='lion'?0xb98a43:0x666b68);
@@ -200,16 +209,16 @@ function makeWildAnimal(kind){
  return g;
 }
 function spawnWildlife(){
- const kinds=['tiger','rhino','lion'];
+ const kinds=['tiger','rhino','lion','elephant'];
  const animal=makeWildAnimal(kinds[Math.floor(Math.random()*kinds.length)]);
  const side=Math.random()<.5?-1:1;
- animal.position.set(side*(6.7+Math.random()*2.1),0,-58-Math.random()*24);
+ animal.position.set(side*(7.8+Math.random()*1.5),0,-58-Math.random()*24);\n animal.userData.crossDirection=-side;animal.userData.crossSpeed=1.35+Math.random()*.7;
  animal.rotation.y=side<0?Math.PI/2:-Math.PI/2;
  const scale=kindScale(animal.userData.kind);
  animal.scale.setScalar(scale);
  scene.add(animal);wildlife.push(animal);animalSound(animal.userData.kind);
 }
-function kindScale(kind){return kind==='rhino'?1.05:kind==='lion'?.92:.90}
+function kindScale(kind){return kind==='elephant'?1.25:kind==='rhino'?1.05:kind==='lion'?.92:.90}
 
 let lane=0,vy=0,jumping=false,sliding=0,running=false,score=0,coins=0,speed=40/3.6,spawn=0,items=[];
 const coinFaceCanvas=document.createElement('canvas');coinFaceCanvas.width=256;coinFaceCanvas.height=256;
@@ -232,10 +241,16 @@ let down=null;renderer.domElement.addEventListener('touchstart',e=>{const t=e.ch
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')lane=Math.max(-1,lane-1);if(e.key==='ArrowRight'||e.key==='d')lane=Math.min(1,lane+1);if((e.key===' '||e.key==='ArrowUp')&&!jumping){vy=9.3;jumping=true}if(e.key==='ArrowDown')sliding=.65});
 let last=0,runnerAnimTime=0;function loop(now){if(!running)return;const dt=Math.min((now-last)/1000,.035);last=now;updateGameAudio(dt);score+=dt*speed;speed=(40+Math.floor(score/100)*15)/3.6;const speedRatio=speed/(40/3.6);runnerAnimTime+=dt*18*speedRatio;document.getElementById("speed").textContent=Math.round(speed*3.6)+" km/h";document.getElementById('score').textContent=Math.floor(score)+' m';player.position.x+=(lane*2.5-player.position.x)*Math.min(1,dt*12);vy-=22*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;jumping=false}sliding=Math.max(0,sliding-dt);player.scale.y=sliding>0?.62:1;player.rotation.z=(lane*2.5-player.position.x)*-.07;const run=runnerAnimTime;if(explorerMixer){explorerMixer.timeScale=speedRatio;explorerMixer.update(dt);}else{armPivots[0].rotation.x=Math.sin(run)*.58;armPivots[1].rotation.x=Math.sin(run+Math.PI)*.58;legPivots[0].rotation.x=Math.sin(run+Math.PI)*.72;legPivots[1].rotation.x=Math.sin(run)*.72;}
 spawn-=dt;if(spawn<=0){obstacle();spawn=Math.max(.42,1.25-(speed-40/3.6)*.055)+Math.random()*.5}
- wildlifeTimer-=dt;if(wildlifeTimer<=0){spawnWildlife();wildlifeTimer=5;}
+ wildlifeTimer-=dt;if(wildlifeTimer<=0){spawnWildlife();wildlifeTimer=10;}
 for(let i=items.length-1;i>=0;i--){const o=items[i];o.position.z+=speed*dt;if(o.userData.coin)o.rotation.y+=dt*3;if(o.position.z>-.8&&o.position.z<1.1&&Math.abs(o.position.x-player.position.x)<1.15){if(o.userData.coin){coinSound();coins++;document.getElementById('coins').textContent=coins;scene.remove(o);items.splice(i,1);continue}else if(player.position.y<.85&&sliding<=0){boxSound();end();return}}if(o.position.z>13){scene.remove(o);items.splice(i,1)}}
 for(const t of trees){t.position.z+=speed*dt;if(t.position.z>15)t.position.z=-100}
- for(let i=wildlife.length-1;i>=0;i--){const a=wildlife[i];a.position.z+=(speed*.72)*dt;a.userData.phase+=dt*5;for(let j=0;j<a.userData.legs.length;j++)a.userData.legs[j].rotation.x=Math.sin(a.userData.phase+(j%2)*Math.PI)*.42;a.rotation.z=Math.sin(a.userData.phase*.5)*.025;if(a.position.z>14){scene.remove(a);wildlife.splice(i,1)}}
+ // Keep the same jungle, while the distant landscape changes at 500 m and 1500 m.
+ const inHills=score>=500&&score<1500,inMountains=score>=1500;
+ landscapeGroups.terai.visible=!inHills&&!inMountains;landscapeGroups.hills.visible=inHills;landscapeGroups.mountains.visible=inMountains;
+ if(inMountains){scene.background.setHex(0x91b8cf);scene.fog.color.setHex(0x91b8cf)}
+ else if(inHills){scene.background.setHex(0x9bc4bc);scene.fog.color.setHex(0x9bc4bc)}
+ else{scene.background.setHex(0x9bc4bc);scene.fog.color.setHex(0x9bc4bc)}
+ for(let i=wildlife.length-1;i>=0;i--){const a=wildlife[i];a.position.z+=(speed*.72)*dt;a.position.x+=a.userData.crossDirection*a.userData.crossSpeed*dt;a.userData.phase+=dt*5;for(let j=0;j<a.userData.legs.length;j++)a.userData.legs[j].rotation.x=Math.sin(a.userData.phase+(j%2)*Math.PI)*.42;a.rotation.z=Math.sin(a.userData.phase*.5)*.025;if(a.position.z>14){scene.remove(a);wildlife.splice(i,1)}}
 renderer.render(scene,camera);requestAnimationFrame(loop)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
 renderer.render(scene,camera);
