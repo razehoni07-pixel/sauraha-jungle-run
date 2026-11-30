@@ -10,7 +10,7 @@
 </style>
 </head>
 <body>
-<div id="hud"><div id="hudLeft"><div id="razeLogo"><span class="crown">♛</span><span class="razeWord">RAZE</span><span class="productionWord">PRODUCTION</span></div><div id="brand">SAURAHA • CHITWAN, NEPAL</div><div>COINS <span id="coins">0</span></div></div><div style="text-align:right"><div id="speed">40 km/h</div><div id="score">0 m</div></div></div>
+<div id="hud"><div id="hudLeft"><div id="razeLogo"><span class="crown">♛</span><span class="razeWord">RAZE</span><span class="productionWord">PRODUCTION</span></div><div id="brand">SAURAHA • CHITWAN, NEPAL</div><div>🏆 BEST <span id="bestScore">0</span> m</div><div>COINS <span id="coins">0</span></div></div><div style="text-align:right"><div id="speed">40 km/h</div><div id="score">0 m</div></div></div>
 <div id="overlay"><div id="panel"><div style="font-size:42px">🌿 🦏 🌿</div><h1>SAURAHA<br>JUNGLE RUN</h1><p>Run through the wild heart of Chitwan. Dodge fallen logs and crates, leap over obstacles and collect golden coins.</p><p><b>Swipe</b> left/right to change lanes · <b>Swipe up</b> to jump · <b>Swipe down</b> to slide</p><button id="start">START RUN</button></div></div>
 <div id="ytMusicWrap" aria-label="Background music"><button id="musicToggle" type="button" aria-label="Pause music" title="Pause music">Ⅱ</button><div id="ytPlayer"></div></div>
 <div id="hint">SWIPE TO MOVE • AVOID OBSTACLES • COLLECT COINS</div>
@@ -244,7 +244,20 @@ function obstacle(){const laneX=[-2.5,0,2.5][Math.floor(Math.random()*3)];const 
 function reset(){items.forEach(o=>scene.remove(o));items=[];wildlife.forEach(a=>scene.remove(a));wildlife.length=0;wildlifeTimer=10;score=0;coins=0;speed=40/3.6;spawn=0;lane=0;vy=0;player.position.set(0,0,0);document.getElementById('coins').textContent='0'}
 function begin(){reset();initAudio();startBackgroundTrack();stepClock=0;birdClock=2;running=true;document.getElementById('overlay').style.display='none';last=performance.now();requestAnimationFrame(loop)}
 document.getElementById('start').onclick=begin;
-function end(){running=false;document.getElementById('overlay').style.display='grid';document.getElementById('panel').innerHTML='<div style="font-size:42px">🦏</div><h1>RUN OVER</h1><p>Distance: <b>'+Math.floor(score)+' m</b><br>Coins: <b>'+coins+'</b></p><button id="again">RUN AGAIN</button>';document.getElementById('again').onclick=begin}
+document.getElementById('bestScore').textContent=localStorage.getItem('saurahaJungleRunBest')||'0';
+function end(){
+ running=false;
+ const bestBefore=Number(localStorage.getItem('saurahaJungleRunBest')||0);
+ const current=Math.floor(score);
+ const best=Math.max(bestBefore,current);
+ localStorage.setItem('saurahaJungleRunBest',String(best));
+ document.getElementById('bestScore').textContent=String(best);
+ const target=8000;
+ const progress=Math.min(100,Math.round(best/target*100));
+ document.getElementById('overlay').style.display='grid';
+ document.getElementById('panel').innerHTML='<div style="font-size:42px">🦏</div><h1>RUN OVER</h1><p>Distance: <b>'+current+' m</b><br>Coins: <b>'+coins+'</b><br>🏆 HIGH SCORE: <b>'+best+' m</b></p><p>8,000 m CHALLENGE · '+progress+'% COMPLETE</p><button id="again">RUN AGAIN</button>';
+ document.getElementById('again').onclick=begin;
+}
 let down=null;renderer.domElement.addEventListener('touchstart',e=>{const t=e.changedTouches[0];down=[t.clientX,t.clientY]},{passive:true});renderer.domElement.addEventListener('touchend',e=>{if(!down)return;const t=e.changedTouches[0],dx=t.clientX-down[0],dy=t.clientY-down[1];if(Math.abs(dx)>Math.abs(dy)){lane=Math.max(-1,Math.min(1,lane+(dx>0?1:-1)))}else if(dy< -24){if(!jumping){vy=9.3;jumping=true}}else if(dy>24){sliding=.65}down=null},{passive:true});
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')lane=Math.max(-1,lane-1);if(e.key==='ArrowRight'||e.key==='d')lane=Math.min(1,lane+1);if((e.key===' '||e.key==='ArrowUp')&&!jumping){vy=9.3;jumping=true}if(e.key==='ArrowDown')sliding=.65});
 let last=0,runnerAnimTime=0;function loop(now){if(!running)return;const dt=Math.min((now-last)/1000,.035);last=now;updateGameAudio(dt);score+=dt*speed;speed=(40+Math.floor(score/100)*15)/3.6;const speedRatio=speed/(40/3.6);runnerAnimTime+=dt*18*speedRatio;document.getElementById("speed").textContent=Math.round(speed*3.6)+" km/h";document.getElementById('score').textContent=Math.floor(score)+' m';player.position.x+=(lane*2.5-player.position.x)*Math.min(1,dt*12);vy-=22*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;jumping=false}sliding=Math.max(0,sliding-dt);player.scale.y=sliding>0?.62:1;player.rotation.z=(lane*2.5-player.position.x)*-.07;const run=runnerAnimTime;if(explorerMixer){explorerMixer.timeScale=speedRatio;explorerMixer.update(dt);}else{armPivots[0].rotation.x=Math.sin(run)*.58;armPivots[1].rotation.x=Math.sin(run+Math.PI)*.58;legPivots[0].rotation.x=Math.sin(run+Math.PI)*.72;legPivots[1].rotation.x=Math.sin(run)*.72;}
