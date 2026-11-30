@@ -10,7 +10,7 @@
 </style>
 </head>
 <body>
-<div id="hud"><div id="hudLeft"><div id="razeLogo"><span class="crown">♛</span><span class="razeWord">RAZE</span><span class="productionWord">PRODUCTION</span></div><div id="brand">SAURAHA • CHITWAN, NEPAL</div><div>🏆 BEST <span id="bestScore">0</span> m</div><div>COINS <span id="coins">0</span></div></div><div style="text-align:right"><div id="speed">40 km/h</div><div id="score">0 m</div></div></div>
+<div id="hud"><div id="hudLeft"><div id="razeLogo"><span class="crown">♛</span><span class="razeWord">RAZE</span><span class="productionWord">PRODUCTION</span></div><div id="brand">SAURAHA • CHITWAN, NEPAL</div><div>🏆 BEST <span id="bestScore">0</span> m</div><div id="eliteBadge" style="display:none;color:#ffe18a;font-size:10px;font-weight:1000;letter-spacing:.08em">🏅 8K CLUB</div><div>COINS <span id="coins">0</span></div></div><div style="text-align:right"><div id="speed">40 km/h</div><div id="score">0 m</div></div></div>
 <div id="overlay"><div id="panel"><div style="font-size:42px">🌿 🦏 🌿</div><h1>SAURAHA<br>JUNGLE RUN</h1><p>Run through the wild heart of Chitwan. Dodge fallen logs and crates, leap over obstacles and collect golden coins.</p><p><b>Swipe</b> left/right to change lanes · <b>Swipe up</b> to jump · <b>Swipe down</b> to slide</p><button id="start">START RUN</button></div></div>
 <div id="ytMusicWrap" aria-label="Background music"><button id="musicToggle" type="button" aria-label="Pause music" title="Pause music">Ⅱ</button><div id="ytPlayer"></div></div>
 <div id="hint">SWIPE TO MOVE • AVOID OBSTACLES • COLLECT COINS</div>
@@ -245,6 +245,7 @@ function reset(){items.forEach(o=>scene.remove(o));items=[];wildlife.forEach(a=>
 function begin(){reset();initAudio();startBackgroundTrack();stepClock=0;birdClock=2;running=true;document.getElementById('overlay').style.display='none';last=performance.now();requestAnimationFrame(loop)}
 document.getElementById('start').onclick=begin;
 document.getElementById('bestScore').textContent=localStorage.getItem('saurahaJungleRunBest')||'0';
+if(localStorage.getItem('saurahaJungleRun8kClub')==='true')document.getElementById('eliteBadge').style.display='block';
 function end(){
  running=false;
  const bestBefore=Number(localStorage.getItem('saurahaJungleRunBest')||0);
@@ -252,10 +253,13 @@ function end(){
  const best=Math.max(bestBefore,current);
  localStorage.setItem('saurahaJungleRunBest',String(best));
  document.getElementById('bestScore').textContent=String(best);
+ const crossed8k=current>=8000;
+ if(crossed8k){localStorage.setItem('saurahaJungleRun8kClub','true');document.getElementById('eliteBadge').style.display='block';}
+ const has8kClub=localStorage.getItem('saurahaJungleRun8kClub')==='true';
  const target=8000;
  const progress=Math.min(100,Math.round(best/target*100));
  document.getElementById('overlay').style.display='grid';
- document.getElementById('panel').innerHTML='<div style="font-size:42px">🦏</div><h1>RUN OVER</h1><p>Distance: <b>'+current+' m</b><br>Coins: <b>'+coins+'</b><br>🏆 HIGH SCORE: <b>'+best+' m</b></p><p>8,000 m CHALLENGE · '+progress+'% COMPLETE</p><button id="again">RUN AGAIN</button>';
+ document.getElementById('panel').innerHTML='<div style="font-size:42px">🦏</div><h1>RUN OVER</h1><p>Distance: <b>'+current+' m</b><br>Coins: <b>'+coins+'</b><br>🏆 HIGH SCORE: <b>'+best+' m</b></p><p>8,000 m CHALLENGE · '+progress+'% COMPLETE</p>'+(crossed8k?'<h2 style="color:#ffe18a">🏅 8K CLUB UNLOCKED!</h2>':(has8kClub?'<p>🏅 8K CLUB MEMBER</p>':''))+'<button id="again">RUN AGAIN</button>';
  document.getElementById('again').onclick=begin;
 }
 let down=null;renderer.domElement.addEventListener('touchstart',e=>{const t=e.changedTouches[0];down=[t.clientX,t.clientY]},{passive:true});renderer.domElement.addEventListener('touchend',e=>{if(!down)return;const t=e.changedTouches[0],dx=t.clientX-down[0],dy=t.clientY-down[1];if(Math.abs(dx)>Math.abs(dy)){lane=Math.max(-1,Math.min(1,lane+(dx>0?1:-1)))}else if(dy< -24){if(!jumping){vy=9.3;jumping=true}}else if(dy>24){sliding=.65}down=null},{passive:true});
