@@ -211,8 +211,19 @@ function spawnWildlife(){
 }
 function kindScale(kind){return kind==='rhino'?1.05:kind==='lion'?.92:.90}
 
-let lane=0,vy=0,jumping=false,sliding=0,running=false,score=0,coins=0,speed=40/3.6,spawn=0,items=[];const coinMat=new THREE.MeshStandardMaterial({color:0xffd447,metalness:.65,roughness:.25});
-function obstacle(){const laneX=[-2.5,0,2.5][Math.floor(Math.random()*3)];const coin=Math.random()<.48;let o;if(coin){o=new THREE.Mesh(new THREE.TorusGeometry(.42,.13,8,18),coinMat);o.position.set(laneX,1.15,-72);o.userData.coin=true}else{const log=Math.random()<.5;o=new THREE.Mesh(log?new THREE.CylinderGeometry(.38,.38,2.4,9):new THREE.BoxGeometry(1.35,1.35,1.2),mat(log?0x76502e:0x88765a));if(log)o.rotation.z=Math.PI/2;o.position.set(laneX,log?.38:.68,-72);o.userData.coin=false}o.castShadow=true;scene.add(o);items.push(o)}
+let lane=0,vy=0,jumping=false,sliding=0,running=false,score=0,coins=0,speed=40/3.6,spawn=0,items=[];
+const coinFaceCanvas=document.createElement('canvas');coinFaceCanvas.width=256;coinFaceCanvas.height=256;
+const coinCtx=coinFaceCanvas.getContext('2d');
+const coinGradient=coinCtx.createRadialGradient(92,76,12,128,128,132);coinGradient.addColorStop(0,'#fff4a6');coinGradient.addColorStop(.48,'#f6c744');coinGradient.addColorStop(1,'#b77912');
+coinCtx.fillStyle=coinGradient;coinCtx.fillRect(0,0,256,256);
+coinCtx.strokeStyle='#fff0a0';coinCtx.lineWidth=9;coinCtx.beginPath();coinCtx.arc(128,128,112,0,Math.PI*2);coinCtx.stroke();
+coinCtx.strokeStyle='#a66a0a';coinCtx.lineWidth=5;coinCtx.beginPath();coinCtx.arc(128,128,98,0,Math.PI*2);coinCtx.stroke();
+coinCtx.fillStyle='#8c5707';coinCtx.font='bold 150px Georgia';coinCtx.textAlign='center';coinCtx.textBaseline='middle';coinCtx.fillText(String.fromCharCode(36),128,133);
+const coinTexture=new THREE.CanvasTexture(coinFaceCanvas);coinTexture.colorSpace=THREE.SRGBColorSpace;
+const coinSideMat=new THREE.MeshStandardMaterial({color:0xc58a19,metalness:.88,roughness:.22});
+const coinFaceMat=new THREE.MeshStandardMaterial({map:coinTexture,metalness:.72,roughness:.24});
+const coinMaterials=[coinSideMat,coinFaceMat,coinFaceMat];
+function obstacle(){const laneX=[-2.5,0,2.5][Math.floor(Math.random()*3)];const coin=Math.random()<.48;let o;if(coin){o=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.12,40),coinMaterials);o.rotation.x=Math.PI/2;o.position.set(laneX,1.15,-72);o.userData.coin=true}else{const log=Math.random()<.5;o=new THREE.Mesh(log?new THREE.CylinderGeometry(.38,.38,2.4,9):new THREE.BoxGeometry(1.35,1.35,1.2),mat(log?0x76502e:0x88765a));if(log)o.rotation.z=Math.PI/2;o.position.set(laneX,log?.38:.68,-72);o.userData.coin=false}o.castShadow=true;scene.add(o);items.push(o)}
 function reset(){items.forEach(o=>scene.remove(o));items=[];wildlife.forEach(a=>scene.remove(a));wildlife.length=0;wildlifeTimer=5;score=0;coins=0;speed=40/3.6;spawn=0;lane=0;vy=0;player.position.set(0,0,0);document.getElementById('coins').textContent='0'}
 function begin(){reset();initAudio();stepClock=0;birdClock=2;running=true;document.getElementById('overlay').style.display='none';last=performance.now();requestAnimationFrame(loop)}
 document.getElementById('start').onclick=begin;
