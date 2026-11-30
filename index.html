@@ -48,7 +48,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
   if(!soundOn)return;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   if(!audioCtx){
-   audioCtx=new AC();audioMaster=audioCtx.createGain();audioMaster.gain.value=.48;audioMaster.connect(audioCtx.destination);
+   audioCtx=new AC();audioMaster=audioCtx.createGain();audioMaster.gain.value=.30;audioMaster.connect(audioCtx.destination);
    // Soft filtered wind/forest-air bed.
    const n=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),d=n.getChannelData(0);
    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.35;
